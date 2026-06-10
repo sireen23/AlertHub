@@ -1,7 +1,7 @@
 package com.mst.model;
 
 public enum Label {
-    bug, //Something is not working
+    bug, //0 //Something is not working
     documentation, //Improvements or additions to documentation
     enhancement, //New feature or request
     help_wanted, //Extra attention is needed
