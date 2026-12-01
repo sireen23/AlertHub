@@ -25,6 +25,16 @@ spec:
             secretKeyRef:
               name: alerthub-secrets
               key: MYSQL_ROOT_PASSWORD
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: MYSQL_USERNAME
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: MYSQL_PASSWORD
         - name: MYSQL_DATABASE
           value: UserDB
         volumeMounts:

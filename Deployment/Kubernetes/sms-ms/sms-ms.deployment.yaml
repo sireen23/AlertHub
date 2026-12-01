@@ -22,8 +22,8 @@ spec:
         - until nc -z kafka 9092; do echo waiting for kafka:9092; sleep 2; done
       containers:
       - name: sms-ms
-        image: 209138155/alerthub-sms-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-sms-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1015
         env:

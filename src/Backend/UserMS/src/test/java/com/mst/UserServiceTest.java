@@ -91,6 +91,15 @@ class UserServiceTest {
         assertThrows(InvalidUserException.class, () -> userService.getOneByUsername(" "));
     }
 
+    @Test
+    void create_rejectsReservedBootstrapUsernameEvenBeforeAdminExists() {
+        User user = validUser();
+        user.setUsername("ADMIN");
+        when(userRepo.findByUsername("ADMIN")).thenReturn(Optional.empty());
+
+        assertThrows(UserAlreadyExistsException.class, () -> userService.create(user));
+    }
+
     private User validUser() {
         User user = new User();
         user.setUsername("ayman");

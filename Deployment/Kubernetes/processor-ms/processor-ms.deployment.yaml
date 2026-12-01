@@ -22,8 +22,8 @@ spec:
         - until nc -z kafka 9092; do echo waiting for kafka:9092; sleep 2; done
       containers:
       - name: processor-ms
-        image: 209138155/alerthub-processor-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-processor-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1013
         env:

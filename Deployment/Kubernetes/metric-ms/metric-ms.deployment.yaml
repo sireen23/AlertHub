@@ -23,8 +23,8 @@ spec:
           done
       containers:
       - name: metric-ms
-        image: 209138155/alerthub-metric-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-metric-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1011
         env:

@@ -22,8 +22,8 @@ spec:
         - until nc -z user-db 3306; do echo waiting for user-db:3306; sleep 2; done
       containers:
       - name: user-ms
-        image: 209138155/alerthub-user-ms:v5
-        imagePullPolicy: Always
+        image: alerthub-user-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1009
         env:
@@ -39,3 +39,15 @@ spec:
             secretKeyRef:
               name: alerthub-secrets
               key: MYSQL_PASSWORD
+        - name: ADMIN_BOOTSTRAP_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: ADMIN_BOOTSTRAP_PASSWORD
+              optional: true
+        - name: ADMIN_BOOTSTRAP_EMAIL
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: ADMIN_BOOTSTRAP_EMAIL
+              optional: true

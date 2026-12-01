@@ -25,7 +25,10 @@ import tools.jackson.databind.ObjectMapper;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-@SpringBootTest(classes = EvaluationService.class)
+@SpringBootTest(
+        classes = EvaluationService.class,
+        properties = "evaluation.notification.to=recipient@example.invalid"
+)
 class EvaluationServiceTest {
     @MockitoBean
     private ObjectMapper objectMapper;

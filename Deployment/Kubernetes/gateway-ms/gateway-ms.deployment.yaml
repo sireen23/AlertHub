@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
       - name: gateway-ms
-        image: 209138155/alerthub-gateway-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-gateway-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1007
         env:

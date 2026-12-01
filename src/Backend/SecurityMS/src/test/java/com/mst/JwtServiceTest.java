@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(
         classes = JwtService.class,
         properties = {
-                "jwt.secret=unit-test-only-signing-key-for-historical-fixtures",
+                "jwt.secret=unit-test-only-signing-key-for-alerthub-fixtures",
                 "jwt.expiration=3600000"
         }
 )
@@ -24,7 +24,7 @@ class JwtServiceTest {
 
     @Test
     void generateToken_containsUsernameAndRoles() {
-        String token = jwtService.generateToken("ayman", 1L, List.of("read"), "aymanw199816@hotmail.com");
+        String token = jwtService.generateToken("ayman", 1L, List.of("read"), "tester@example.invalid");
 
         assertTrue(jwtService.isValid(token));
         assertEquals("ayman", jwtService.getUsername(token));

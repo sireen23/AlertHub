@@ -23,8 +23,8 @@ spec:
           2; done
       containers:
       - name: logger-ms
-        image: 209138155/alerthub-logger-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-logger-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1016
         env:

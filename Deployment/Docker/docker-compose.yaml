@@ -3,12 +3,14 @@ services:
     image: mysql:8.0
     container_name: user-db
     environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the local env file}"
+      MYSQL_USER: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
       MYSQL_DATABASE: UserDB
     ports:
       - "3307:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot"]
+      test: ["CMD", "mysqladmin", "--protocol=TCP", "--host=127.0.0.1", "--silent", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -17,12 +19,14 @@ services:
     image: mysql:8.0
     container_name: loader-db
     environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the local env file}"
+      MYSQL_USER: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
       MYSQL_DATABASE: LoaderDB
     ports:
       - "3308:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot"]
+      test: ["CMD", "mysqladmin", "--protocol=TCP", "--host=127.0.0.1", "--silent", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -31,12 +35,14 @@ services:
     image: mysql:8.0
     container_name: metric-db
     environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the local env file}"
+      MYSQL_USER: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
       MYSQL_DATABASE: MetricDB
     ports:
       - "3309:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot"]
+      test: ["CMD", "mysqladmin", "--protocol=TCP", "--host=127.0.0.1", "--silent", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -45,12 +51,14 @@ services:
     image: mysql:8.0
     container_name: action-db
     environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the local env file}"
+      MYSQL_USER: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
       MYSQL_DATABASE: ActionDB
     ports:
       - "3310:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot"]
+      test: ["CMD", "mysqladmin", "--protocol=TCP", "--host=127.0.0.1", "--silent", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -87,32 +95,40 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
   user-ms:
-    image: 209138155/alerthub-user-ms:v5
+    image: alerthub-user-ms:local
+    pull_policy: never
+    build: ../../src/Backend/UserMS
     container_name: user-ms
     depends_on:
       user-db:
         condition: service_healthy
     environment:
       USER_DB_URL: jdbc:mysql://user-db:3306/UserDB?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME}"
-      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}"
+      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
+      ADMIN_BOOTSTRAP_PASSWORD: "${ADMIN_BOOTSTRAP_PASSWORD:-}"
+      ADMIN_BOOTSTRAP_EMAIL: "${ADMIN_BOOTSTRAP_EMAIL:-}"
     ports:
       - "1009:1009"
 
   security-ms:
-    image: 209138155/alerthub-security-ms:v5
+    image: alerthub-security-ms:local
+    pull_policy: never
+    build: ../../src/Backend/SecurityMS
     container_name: security-ms
     depends_on:
       - user-ms
     environment:
       USER_URL: http://user-ms:1009
-      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET}"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in the local env file}"
       JWT_EXPIRATION: 3600000
     ports:
       - "1008:1008"
 
   loader-ms:
-    image: 209138155/alerthub-loader-ms:v5
+    image: alerthub-loader-ms:local
+    pull_policy: never
+    build: ../../src/Backend/LoaderMS
     container_name: loader-ms
     depends_on:
       loader-db:
@@ -121,28 +137,32 @@ services:
         condition: service_started
     environment:
       LOADER_DB_URL: jdbc:mysql://loader-db:3306/LoaderDB?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME}"
-      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}"
+      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
       REDIS_HOST: redis
       REDIS_PORT: 6379
     ports:
       - "1010:1010"
 
   metric-ms:
-    image: 209138155/alerthub-metric-ms:v5
+    image: alerthub-metric-ms:local
+    pull_policy: never
+    build: ../../src/Backend/MetricMS
     container_name: metric-ms
     depends_on:
       metric-db:
         condition: service_healthy
     environment:
       METRIC_DB_URL: jdbc:mysql://metric-db:3306/MetricDB?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME}"
-      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}"
+      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
     ports:
       - "1011:1011"
 
   action-ms:
-    image: 209138155/alerthub-action-ms:v5
+    image: alerthub-action-ms:local
+    pull_policy: never
+    build: ../../src/Backend/ActionMS
     container_name: action-ms
     depends_on:
       action-db:
@@ -152,13 +172,15 @@ services:
     environment:
       KAFKA_SERVERS: kafka:9092
       ACTION_DB_URL: jdbc:mysql://action-db:3306/ActionDB?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME}"
-      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}"
+      MYSQL_USERNAME: "${MYSQL_USERNAME:?Set MYSQL_USERNAME in the local env file}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the local env file}"
     ports:
       - "1012:1012"
 
   logger-ms:
-    image: 209138155/alerthub-logger-ms:v5
+    image: alerthub-logger-ms:local
+    pull_policy: never
+    build: ../../src/Backend/LoggerMS
     container_name: logger-ms
     depends_on:
       - logger-db
@@ -168,7 +190,9 @@ services:
       - "1016:1016"
 
   processor-ms:
-    image: 209138155/alerthub-processor-ms:v5
+    image: alerthub-processor-ms:local
+    pull_policy: never
+    build: ../../src/Backend/ProcessorMS
     container_name: processor-ms
     depends_on:
       - kafka
@@ -184,7 +208,9 @@ services:
       - "1013:1013"
 
   email-ms:
-    image: 209138155/alerthub-email-ms:v5
+    image: alerthub-email-ms:local
+    pull_policy: never
+    build: ../../src/Backend/EmailMS
     container_name: email-ms
     depends_on:
       - kafka
@@ -192,15 +218,17 @@ services:
     environment:
       KAFKA_SERVERS: kafka:9092
       LOGGER_URL: http://logger-ms:1016/api/logger
-      SPRING_MAIL_HOST: smtp.gmail.com
-      SPRING_MAIL_PORT: 587
-      SPRING_MAIL_USERNAME: "${SPRING_MAIL_USERNAME:?Set SPRING_MAIL_USERNAME}"
-      SPRING_MAIL_PASSWORD: "${SPRING_MAIL_PASSWORD:?Set SPRING_MAIL_PASSWORD}"
+      SPRING_MAIL_HOST: "${SPRING_MAIL_HOST:-smtp.gmail.com}"
+      SPRING_MAIL_PORT: "${SPRING_MAIL_PORT:-587}"
+      SPRING_MAIL_USERNAME: "${SPRING_MAIL_USERNAME:?Set SPRING_MAIL_USERNAME in the local env file}"
+      SPRING_MAIL_PASSWORD: "${SPRING_MAIL_PASSWORD:?Set SPRING_MAIL_PASSWORD in the local env file}"
     ports:
       - "1014:1014"
 
   sms-ms:
-    image: 209138155/alerthub-sms-ms:v5
+    image: alerthub-sms-ms:local
+    pull_policy: never
+    build: ../../src/Backend/SmsMS
     container_name: sms-ms
     depends_on:
       - kafka
@@ -208,15 +236,17 @@ services:
     environment:
       KAFKA_SERVERS: kafka:9092
       LOGGER_URL: http://logger-ms:1016/api/logger
-      TWILIO_API_KEY: "${TWILIO_API_KEY:?Set TWILIO_API_KEY}"
-      TWILIO_API_SECRET: "${TWILIO_API_SECRET:?Set TWILIO_API_SECRET}"
-      TWILIO_ACCOUNT_SID: "${TWILIO_ACCOUNT_SID:?Set TWILIO_ACCOUNT_SID}"
-      TWILIO_MESSAGING_SERVICE_SID: "${TWILIO_MESSAGING_SERVICE_SID:?Set TWILIO_MESSAGING_SERVICE_SID}"
+      TWILIO_API_KEY: "${TWILIO_API_KEY:?Set TWILIO_API_KEY in the local env file}"
+      TWILIO_API_SECRET: "${TWILIO_API_SECRET:?Set TWILIO_API_SECRET in the local env file}"
+      TWILIO_ACCOUNT_SID: "${TWILIO_ACCOUNT_SID:?Set TWILIO_ACCOUNT_SID in the local env file}"
+      TWILIO_MESSAGING_SERVICE_SID: "${TWILIO_MESSAGING_SERVICE_SID:?Set TWILIO_MESSAGING_SERVICE_SID in the local env file}"
     ports:
       - "1015:1015"
 
   evaluation-ms:
-    image: 209138155/alerthub-evaluation-ms:v5
+    image: alerthub-evaluation-ms:local
+    pull_policy: never
+    build: ../../src/Backend/EvaluationMS
     container_name: evaluation-ms
     depends_on:
       - kafka
@@ -224,12 +254,14 @@ services:
     environment:
       KAFKA_SERVERS: kafka:9092
       LOADER_URL: http://loader-ms:1010/api/loader
-      EVALUATION_NOTIFICATION_TO: admin@gmail.com
+      EVALUATION_NOTIFICATION_TO: "${EVALUATION_NOTIFICATION_TO:?Set EVALUATION_NOTIFICATION_TO in the local env file}"
     ports:
       - "1017:1017"
 
   gateway-ms:
-    image: 209138155/alerthub-gateway-ms:v5
+    image: alerthub-gateway-ms:local
+    pull_policy: never
+    build: ../../src/Backend/GatewayMS
     container_name: gateway-ms
     depends_on:
       - security-ms
@@ -243,7 +275,7 @@ services:
       - logger-ms
       - evaluation-ms
     environment:
-      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET}"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in the local env file}"
       SECURITY_URL: http://security-ms:1008
       USER_URL: http://user-ms:1009
       LOADER_URL: http://loader-ms:1010

@@ -22,8 +22,8 @@ spec:
         - until nc -z kafka 9092; do echo waiting for kafka:9092; sleep 2; done
       containers:
       - name: email-ms
-        image: 209138155/alerthub-email-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-email-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1014
         env:
@@ -32,9 +32,17 @@ spec:
         - name: LOGGER_URL
           value: http://logger-ms:1016/api/logger
         - name: SPRING_MAIL_HOST
-          value: smtp.gmail.com
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: SPRING_MAIL_HOST
+              optional: true
         - name: SPRING_MAIL_PORT
-          value: '587'
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: SPRING_MAIL_PORT
+              optional: true
         - name: SPRING_MAIL_USERNAME
           valueFrom:
             secretKeyRef:

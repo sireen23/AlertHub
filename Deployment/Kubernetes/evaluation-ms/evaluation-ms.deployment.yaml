@@ -22,8 +22,8 @@ spec:
         - until nc -z kafka 9092; do echo waiting for kafka:9092; sleep 2; done
       containers:
       - name: evaluation-ms
-        image: 209138155/alerthub-evaluation-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-evaluation-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1017
         env:
@@ -32,4 +32,7 @@ spec:
         - name: LOADER_URL
           value: http://loader-ms:1010/api/loader
         - name: EVALUATION_NOTIFICATION_TO
-          value: admin@gmail.com
+          valueFrom:
+            secretKeyRef:
+              name: alerthub-secrets
+              key: EVALUATION_NOTIFICATION_TO

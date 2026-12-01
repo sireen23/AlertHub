@@ -29,8 +29,8 @@ spec:
         - until nc -z redis 6379; do echo waiting for redis:6379; sleep 2; done
       containers:
       - name: loader-ms
-        image: 209138155/alerthub-loader-ms:v5
-        imagePullPolicy: IfNotPresent
+        image: alerthub-loader-ms:local
+        imagePullPolicy: Never
         ports:
         - containerPort: 1010
         env:

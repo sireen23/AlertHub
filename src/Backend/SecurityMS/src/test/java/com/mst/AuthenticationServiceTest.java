@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
         classes = {AuthenticationService.class, JwtService.class, SecurityConfig.class},
         properties = {
                 "user.service.url=http://localhost:1009",
-                "jwt.secret=unit-test-only-signing-key-for-historical-fixtures",
+                "jwt.secret=unit-test-only-signing-key-for-alerthub-fixtures",
                 "jwt.expiration=3600000"
         }
 )

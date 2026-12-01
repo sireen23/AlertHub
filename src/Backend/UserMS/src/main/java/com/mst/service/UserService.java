@@ -198,6 +198,9 @@ public class UserService {
     private void validateUnique(String username, Long currentId)
             throws UserAlreadyExistsException {
         Optional<User> sameUsername = userRepo.findByUsername(username);
+        if ("admin".equalsIgnoreCase(username) && sameUsername.isEmpty()) {
+            throw new UserAlreadyExistsException("Username is reserved");
+        }
         if (sameUsername.isPresent() && !sameUsername.get().getId().equals(currentId)) {
             throw new UserAlreadyExistsException("Username already exists");
         }

@@ -1,3 +1,14 @@
 .idea/
 *.zip
 **/target/
+
+# Local credentials
+.env.*
+*.env
+!.env.example
+.secrets/
+secrets.local/
+secrets.local.yaml
+secrets.local.yml
+*-secrets.local.yaml
+*-secrets.local.yml

@@ -1,67 +1,47 @@
-# AlertHub Kubernetes structure
+# Run AlertHub with Kubernetes
 
-Namespace: `alerthub`
+The manifests deploy AlertHub to the alerthub namespace. Each application has its own directory, and Kafka and Redis are under _infra.
 
-Structure is organized as requested: one folder per microservice. Each folder has:
+## Prepare the cluster and images
 
-- `name-ms.deployment.yaml`
-- `name-ms.service.yaml`
-- `name-db.StatefulSet.yaml` and `name-db.service.yaml` when the service has its own DB
+Use the local build steps in the [Docker Compose guide](../Docker/README.md) through the JAR build. Then run the following from the repository root. The Application Deployments use the same local image tags produced by Compose.
 
-Shared infrastructure is under `_infra` because Kafka and Redis are not a single MS database.
-
-## Run
-
-```cmd
+```powershell
 minikube start --driver=docker
-cd Kubernetes
-kubectl apply -f 00-namespace.yaml
-kubectl apply -f 00-secrets.yaml
-kubectl apply -f _infra/
-kubectl apply -f user-ms/
-kubectl apply -f loader-ms/
-kubectl apply -f metric-ms/
-kubectl apply -f action-ms/
-kubectl apply -f logger-ms/
-kubectl apply -f security-ms/
-kubectl apply -f processor-ms/
-kubectl apply -f email-ms/
-kubectl apply -f sms-ms/
-kubectl apply -f evaluation-ms/
-kubectl apply -f gateway-ms/
+docker compose --env-file .env -f Deployment/Docker/docker-compose.yaml build
+if ($LASTEXITCODE -ne 0) { throw 'Application image build failed.' }
+foreach ($service in 'action', 'email', 'evaluation', 'gateway', 'loader', 'logger', 'metric', 'processor', 'security', 'sms', 'user') {
+    minikube image load "alerthub-$service-ms:local" --overwrite
+    if ($LASTEXITCODE -ne 0) { throw "Failed to load image for $service" }
+}
 ```
 
-Or on Windows:
+For a shared cluster, build from the cleaned tree and supply registry image references and a suitable pull policy through deployment overlays. The checked-in manifests use local images and the infrastructure images listed in the manifests.
 
-```cmd
-apply-all.bat
+## Supply credentials
+
+Use your secret manager to provision the Secret alerthub-secrets in the alerthub namespace. For a local cluster, copy [.env.example](../../.env.example) to a private .env.kubernetes file at the repository root, then fill in the same keys described in the [credential settings](../Docker/README.md#credential-settings). Use UTF-8 with one unquoted KEY=VALUE per line. kubectl treats values literally, including quotes. Omit optional keys you leave unset.
+
+```powershell
+kubectl apply -f Deployment/Kubernetes/00-namespace.yaml
+kubectl -n alerthub create secret generic alerthub-secrets --from-env-file=.env.kubernetes --dry-run=client -o yaml |
+    kubectl apply --server-side -f -
+kubectl -n alerthub get secret alerthub-secrets -o name
 ```
 
-## Check
+The pipeline sends the manifest directly to kubectl. Keep its output out of logs and restrict access to the input file and the cluster Secret. Enable encryption at rest and limit who can read Secrets on shared clusters. If a secret manager already owns the Secret, update it there.
 
-```cmd
-kubectl get pods -n alerthub
-kubectl get svc -n alerthub
-kubectl logs deployment/user-ms -n alerthub
-```
+Set ADMIN_BOOTSTRAP_PASSWORD for a new UserMS database. After the administrator is created, remove that key from the managed Secret. Remove it explicitly if updating an existing Secret managed by a different tool. Restart affected workloads after environment-backed Secret changes. For existing databases, apply account or password changes inside MySQL before switching the applications to new credentials. The [Docker guide](../Docker/README.md#credential-settings) covers database migration and resetting an existing administrator.
 
-## Access Gateway
+## Deploy and check
 
-Only `gateway-ms` is `NodePort` by default.
+On Windows, run the existing deployment script after the Secret is present.
 
-```cmd
+```powershell
+.\Deployment\Kubernetes\apply-all.bat
+kubectl -n alerthub get pods
+kubectl -n alerthub get services
 minikube service gateway-ms -n alerthub --url
 ```
 
-Gateway NodePort: `31007`.
-
-## Important
-
-Before using real Email/SMS, edit `00-secrets.yaml` and replace:
-
-- `SPRING_MAIL_USERNAME`
-- `SPRING_MAIL_PASSWORD`
-- `TWILIO_API_KEY`
-- `TWILIO_API_SECRET`
-- `TWILIO_ACCOUNT_SID`
-- `TWILIO_MESSAGING_SERVICE_SID`
+To deploy manually, apply _infra, followed by the application folders under Deployment/Kubernetes. The gateway is available via NodePort 31007.
